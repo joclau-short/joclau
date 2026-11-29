@@ -1,0 +1,48 @@
+---
+import { SEGMENTOS, SITE } from '../data/site';
+import Logo from './Logo.astro';
+const ano = new Date().getFullYear();
+---
+<footer class="rodape">
+  <div class="wrap rodape__grid">
+    <div>
+      <Logo claro />
+      <p class="rodape__slogan">{SITE.slogan}.</p>
+      <p class="rodape__nota">
+        O Joclau é um projeto independente. Alguns links são de afiliados: se contratares através deles, podemos receber
+        uma comissão, sem custo extra para ti. Isso nunca decide a ordem nem as conclusões.
+      </p>
+    </div>
+    <nav aria-label="Temas">
+      <h2>Temas</h2>
+      <ul>
+        {SEGMENTOS.map((s) => <li><a href={`/${s.slug}/`}>{s.nome}</a></li>)}
+        <li><a href="/noticias/">Notícias e dados</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Ferramentas">
+      <h2>Comparar e calcular</h2>
+      <ul>
+        <li><a href="/comparadores/contas-bancarias/">Contas bancárias</a></li>
+        <li><a href="/ferramentas/simulador-credito/">Simulador de crédito</a></li>
+        <li><a href="/ferramentas/custo-por-km/">Custo por km</a></li>
+        <li><a href="/ferramentas/consumo-eletrodomesticos/">Consumo de energia</a></li>
+        <li><a href="/ferramentas/calculadora-tvde/">Rendimento TVDE</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Institucional">
+      <h2>Joclau</h2>
+      <ul>
+        <li><a href="/sobre/">Sobre nós</a></li>
+        <li><a href="/como-avaliamos/">Como avaliamos</a></li>
+        <li><a href="/politica-editorial/">Política editorial</a></li>
+        <li><a href="/aviso-afiliacao/">Aviso de afiliação</a></li>
+        <li><a href="/privacidade/">Privacidade e cookies</a></li>
+        <li><a href="/contacto/">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap rodape__base">
+    <p>© {ano} {SITE.nome}. Conteúdo informativo: não constitui aconselhamento financeiro, jurídico ou de seguros. O Joclau não é banco, seguradora, mediador de seguros nem intermediário de crédito.</p>
+  </div>
+</footer>

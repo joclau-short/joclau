@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import PagTopo from '../../components/PagTopo.astro';
+import Icon from '../../components/Icon.astro';
+import Faq from '../../components/Faq.astro';
+import AvisoAfiliacao from '../../components/AvisoAfiliacao.astro';
+import AutorCaixa from '../../components/AutorCaixa.astro';
+import { CONTAS, VERIFICADO } from '../../data/comparadores/contas';
+import { SITE } from '../../data/site';
+import { dataPT } from '../../lib/util';
+
+const verificado = new Date(VERIFICADO);
+const cores = ['#1d4ed8', '#0f766e', '#0b1b3f', '#111827', '#15803d', '#334155'];
+const etq = (v: string) => (v === 'Sim' ? 'etq--sim' : v === 'Não' ? 'etq--nao' : 'etq--talvez');
+
+const faq = [
+  { p: 'Uma conta sem comissão de manutenção é totalmente grátis?', r: 'Não necessariamente. Pode haver custos com o envio do cartão, levantamentos acima de certos limites, câmbios ou serviços extra. Por isso mostramos também esses pontos e as condições a ter em atenção.' },
+  { p: 'O meu dinheiro está protegido nestas contas?', r: 'Nos bancos, os depósitos estão cobertos por um fundo de garantia até 100 000 € por depositante e por instituição, do país onde o banco está licenciado. Instituições de pagamento como a Wise não são bancos e protegem o dinheiro de outra forma (fundos segregados), sem fundo de garantia de depósitos.' },
+  { p: 'Porque é que o IBAN português importa?', r: 'Na lei europeia, nenhuma entidade pode recusar um IBAN de outro país da zona SEPA. Na prática, um IBAN PT evita problemas com algumas entidades e facilita o MB WAY e pagamentos ao Estado.' },
+  { p: 'Com que frequência atualizam estes dados?', r: `Revemos o comparador regularmente e sempre que um banco anuncia alterações ao preçário. A data da última verificação está no topo da página. Se encontrares um valor desatualizado, escreve-nos para ${SITE.email}.` },
+];
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Contas bancárias sem comissão de manutenção em Portugal',
+    itemListElement: CONTAS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: `${c.nome} — ${c.plano}` })),
+  },
+];
+---
+<Base titulo="Comparador de contas bancárias sem comissões em Portugal" descricao="Compara lado a lado contas à ordem sem comissão de manutenção: IBAN português, cartão, levantamentos e condições, com fontes e data de verificação." jsonld={jsonld}>
+  <PagTopo
+    pre="Comparador"
+    titulo="Contas bancárias sem comissão de manutenção"
+    lead="Seis contas comparadas lado a lado: IBAN português, cartão, levantamentos e o que deves verificar antes de abrir."
+    icone="scale"
+    migalhas={[{ nome: 'Comparadores', url: '/comparadores/' }, { nome: 'Contas bancárias', url: '/comparadores/contas-bancarias/' }]}
+  >
+    <div class="artigo__meta">
+      <span class="verificado"><Icon nome="badge-check" tamanho={15} /> Verificado a {dataPT(verificado)}</span>
+      <span><Icon nome="file-check" tamanho={15} /> Fontes em cada conta</span>
+      <span><Icon nome="lock" tamanho={15} /> Ordem não depende de comissões</span>
+    </div>
+  </PagTopo>
+
+  <section class="wrap bloco" style="padding-top:2rem">
+    <AvisoAfiliacao />
+    <p class="nota-comp"><Icon nome="info" tamanho={18} /> <span>Todas as contas abaixo têm <strong>0 € de comissão de manutenção</strong> no plano indicado. A diferença está nos detalhes: IBAN, cartão, levantamentos e condições. Confirma sempre o preçário em vigor antes de abrir conta.</span></p>
+
+    <div class="comp-filtros" role="group" aria-label="Filtrar contas">
+      <button type="button" data-filtro="todas" aria-pressed="true">Todas ({CONTAS.length})</button>
+      <button type="button" data-filtro="ibanpt" aria-pressed="false">Só com IBAN português</button>
+    </div>
+
+    <div class="produtos">
+      {CONTAS.map((c, i) => (
+        <article class="produto" data-ibanpt={c.ibanPT === 'Sim' ? '1' : '0'}>
+          <div class="produto__marca">
+            <span class="produto__logo" style={`background:${cores[i % cores.length]}`} aria-hidden="true">{c.nome.slice(0, 2)}</span>
+            <div>
+              <h2 class="produto__nome">{c.nome}</h2>
+              <p class="produto__plano">{c.plano} · {c.tipo}</p>
+            </div>
+          </div>
+          <dl class="produto__dados">
+            <div><dt>Manutenção</dt><dd>{c.manutencao}/mês</dd></div>
+            <div><dt>IBAN PT</dt><dd><span class:list={['etq', etq(c.ibanPT)]}>{c.ibanPT}</span></dd></div>
+            <div><dt>Cartão físico</dt><dd>{c.cartaoFisico}</dd></div>
+            <div><dt>Levantamentos</dt><dd>{c.levantamentos}</dd></div>
+          </dl>
+          <div class="produto__acao">
+            <a class="botao botao--verde botao--oferta" href={`/ir/${c.id}/`} rel="sponsored nofollow noopener" target="_blank">Ver condições <Icon nome="external-link" tamanho={16} /></a>
+            <small>No site oficial de {c.nome}</small>
+          </div>
+          <div class="produto__extra">
+            <p><Icon nome="check" tamanho={16} traco={3} class="ok" /> <span><strong>Destaque:</strong> {c.destaque}. <em>Ideal para:</em> {c.ideal.charAt(0).toLowerCase() + c.ideal.slice(1)}.</span></p>
+            <p><Icon nome="info" tamanho={16} class="alerta" /> <span><strong>Atenção:</strong> {c.atencao}</span></p>
+          </div>
+          <p class="produto__fontes">Fontes: {c.fontes.map((f, j) => <>{j > 0 && ' · '}<a href={f.url} target="_blank" rel="noopener">{f.nome}</a></>)}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap bloco">
+    <div class="prosa">
+      <h2>Como escolher entre estas contas</h2>
+      <p>
+        Se queres uma <strong>conta principal</strong> para receber o ordenado, pagar ao Estado e usar MB WAY, privilegia
+        uma conta com IBAN português e integração total com a rede Multibanco. Se a conta é para <strong>viajar ou receber
+        noutras moedas</strong>, os pontos importantes passam a ser as comissões de câmbio e os limites de levantamento
+        no estrangeiro. Muita gente combina as duas coisas: uma conta portuguesa para o essencial e uma digital para o resto.
+      </p>
+      <p>Lê também o nosso guia <a href="/financas/como-escolher-conta-bancaria/">como escolher uma conta bancária em Portugal</a> e o artigo sobre <a href="/financas/fundo-garantia-depositos/">o Fundo de Garantia de Depósitos</a>.</p>
+      <Faq itens={faq} />
+      <AutorCaixa />
+    </div>
+  </section>
+
+  <script>
+    const botoes = document.querySelectorAll<HTMLButtonElement>('.comp-filtros button');
+    const produtos = document.querySelectorAll<HTMLElement>('.produto');
+    botoes.forEach((b) => b.addEventListener('click', () => {
+      botoes.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const so = b.dataset.filtro === 'ibanpt';
+      produtos.forEach((p) => { p.hidden = so && p.dataset.ibanpt !== '1'; });
+    }));
+  </script>
+</Base>

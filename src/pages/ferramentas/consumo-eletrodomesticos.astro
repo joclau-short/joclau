@@ -1,0 +1,110 @@
+---
+import Calculadora from '../../layouts/Calculadora.astro';
+
+const faq = [
+  { p: 'Onde vejo o preço do kWh que pago?', r: 'Na fatura da eletricidade, na parte da energia ativa. Se tens tarifa bi-horária, usa um valor médio ou o preço do período em que o aparelho funciona mais.' },
+  { p: 'Porque é que o frigorífico tem poucas horas por dia?', r: 'O compressor não trabalha continuamente: liga e desliga para manter a temperatura. As horas indicadas são o tempo equivalente em funcionamento à potência máxima. Para um valor mais exato, vê o consumo anual (kWh/ano) na etiqueta energética.' },
+  { p: 'Os valores por defeito são do meu aparelho?', r: 'Não, são exemplos típicos para a calculadora começar a funcionar. A potência real está na etiqueta ou no manual de cada aparelho.' },
+];
+
+const linhas = [
+  { nome: 'Frigorífico combinado', w: 150, h: 8, d: 30 },
+  { nome: 'Máquina de lavar roupa', w: 2000, h: 1, d: 12 },
+  { nome: 'Máquina de lavar loiça', w: 1800, h: 1, d: 15 },
+  { nome: 'Forno elétrico', w: 2200, h: 1, d: 8 },
+  { nome: 'Aquecedor elétrico', w: 1500, h: 3, d: 20 },
+  { nome: 'Termoacumulador', w: 1500, h: 2, d: 30 },
+  { nome: 'Televisão', w: 100, h: 4, d: 30 },
+  { nome: 'Computador', w: 150, h: 6, d: 22 },
+];
+---
+<Calculadora
+  titulo="Consumo de eletrodomésticos"
+  tituloSeo="Calculadora de consumo de eletrodomésticos: quanto custa cada aparelho"
+  descricao="Descobre quanto custa por mês e por ano cada eletrodoméstico da tua casa. Calculadora gratuita com potência, horas de uso e preço do kWh."
+  lead="Descobre quanto pesa cada aparelho na fatura da luz, por mês e por ano."
+  icone="plug"
+  cor="#d97706"
+  slug="consumo-eletrodomesticos"
+  faq={faq}
+>
+  <div class="calc">
+    <form id="calc-consumo" onsubmit="return false">
+      <fieldset>
+        <legend>Preço da energia</legend>
+        <label class="campo"><span class="campo__rotulo">Preço do kWh</span><span class="campo__in"><input type="number" name="preco" value="0.16" min="0" step="0.01" inputmode="decimal" /><span class="campo__suf">€/kWh</span></span><span class="campo__ajuda">Vê na tua fatura. Valor por defeito apenas ilustrativo.</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Aparelhos</legend>
+        <div style="overflow-x:auto">
+          <table class="tabela-calc">
+            <thead><tr><th>Aparelho</th><th>Potência (W)</th><th>Horas/dia</th><th>Dias/mês</th><th>€/mês</th></tr></thead>
+            <tbody id="linhas">
+              {linhas.map((l) => (
+                <tr>
+                  <td><input type="text" value={l.nome} aria-label="Aparelho" /></td>
+                  <td><input type="number" class="w" value={l.w} min="0" step="10" aria-label="Potência em watts" /></td>
+                  <td><input type="number" class="h" value={l.h} min="0" step="0.5" aria-label="Horas por dia" /></td>
+                  <td><input type="number" class="d" value={l.d} min="0" max="31" step="1" aria-label="Dias por mês" /></td>
+                  <td class="custo">—</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:.9rem 0 0"><button type="button" class="botao botao--contorno botao--pequeno" id="adicionar">+ Adicionar aparelho</button></p>
+      </fieldset>
+    </form>
+    <aside class="calc__res" aria-live="polite">
+      <p class="calc__res-rot">Total por mês</p>
+      <p class="calc__res-num" id="r-mes">—</p>
+      <dl class="calc__lista">
+        <div><dt>Total por ano</dt><dd id="r-ano">—</dd></div>
+        <div><dt>Energia por mês</dt><dd id="r-kwh">—</dd></div>
+        <div><dt>Aparelho que mais gasta</dt><dd id="r-top">—</dd></div>
+      </dl>
+      <p class="calc__nota">Só energia. Não inclui potência contratada, taxas nem IVA.</p>
+    </aside>
+  </div>
+
+  <Fragment slot="texto">
+    <h2>Onde cortar primeiro</h2>
+    <p>
+      Os aparelhos que aquecem (aquecedores, termoacumulador, forno, máquinas a lavar a quente) são quase sempre os
+      que mais pesam. Programar estes consumos para o período de vazio, numa tarifa bi-horária, pode baixar a fatura
+      sem mudar hábitos. Vê o nosso guia <a href="/casa/baixar-fatura-da-luz/">como baixar a fatura da luz</a>.
+    </p>
+  </Fragment>
+
+  <script>
+    const f = document.getElementById('calc-consumo') as HTMLFormElement;
+    const tbody = document.getElementById('linhas')!;
+    const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+    const num = (el: Element | null) => Math.max(0, parseFloat(((el as HTMLInputElement)?.value ?? '0').replace(',', '.')) || 0);
+    const mostrar = (id: string, t: string) => { document.getElementById(id)!.textContent = t; };
+    function calcular() {
+      const preco = num(f.elements.namedItem('preco') as Element);
+      let total = 0, kwhTot = 0, top = { nome: '—', v: -1 };
+      tbody.querySelectorAll('tr').forEach((tr) => {
+        const kwh = num(tr.querySelector('.w')) / 1000 * num(tr.querySelector('.h')) * num(tr.querySelector('.d'));
+        const c = kwh * preco;
+        total += c; kwhTot += kwh;
+        tr.querySelector('.custo')!.textContent = eur.format(c);
+        const nome = (tr.querySelector('td input') as HTMLInputElement).value;
+        if (c > top.v) top = { nome, v: c };
+      });
+      mostrar('r-mes', eur.format(total));
+      mostrar('r-ano', eur.format(total * 12));
+      mostrar('r-kwh', `${kwhTot.toLocaleString('pt-PT', { maximumFractionDigits: 0 })} kWh`);
+      mostrar('r-top', top.nome);
+    }
+    document.getElementById('adicionar')!.addEventListener('click', () => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td><input type="text" value="Novo aparelho" aria-label="Aparelho"></td><td><input type="number" class="w" value="100" min="0" step="10" aria-label="Potência em watts"></td><td><input type="number" class="h" value="1" min="0" step="0.5" aria-label="Horas por dia"></td><td><input type="number" class="d" value="30" min="0" max="31" step="1" aria-label="Dias por mês"></td><td class="custo">—</td>';
+      tbody.appendChild(tr);
+      calcular();
+    });
+    f.addEventListener('input', calcular);
+    calcular();
+  </script>
+</Calculadora>

@@ -1,0 +1,25 @@
+---
+interface Props { itens: { p: string; r: string }[] }
+const { itens } = Astro.props;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: itens.map((i) => ({
+    '@type': 'Question',
+    name: i.p,
+    acceptedAnswer: { '@type': 'Answer', text: i.r },
+  })),
+};
+---
+{itens.length > 0 && (
+  <section class="faq" aria-labelledby="faq-titulo">
+    <h2 id="faq-titulo">Perguntas frequentes</h2>
+    {itens.map((i) => (
+      <details>
+        <summary>{i.p}</summary>
+        <p>{i.r}</p>
+      </details>
+    ))}
+    <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  </section>
+)}

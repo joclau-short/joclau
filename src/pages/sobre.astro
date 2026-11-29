@@ -1,0 +1,35 @@
+---
+import Pagina from '../layouts/Pagina.astro';
+import { SITE } from '../data/site';
+---
+<Pagina titulo="Sobre o Joclau" descricao="Quem está por trás do Joclau, como escolhemos o que recomendamos e como nos financiamos." icone="user">
+  <p>
+    O Joclau nasceu de uma frustração simples: comparar uma conta bancária, um seguro ou um tarifário em Portugal
+    obriga a abrir dez separadores, ler letra miudinha e fazer contas à mão. Aqui fazemos esse trabalho por ti.
+  </p>
+  <h2>Quem somos</h2>
+  <p>
+    O Joclau é um projeto independente criado e mantido por {SITE.responsavel}, a partir do Norte de Portugal.
+    Escrevemos para quem quer decidir bem sem perder uma tarde: trabalhadores por conta própria, famílias,
+    motoristas TVDE, viajantes e qualquer pessoa que não goste de pagar a mais.
+  </p>
+  <h2>Como escolhemos</h2>
+  <p>Seguimos uma <a href="/como-avaliamos/">metodologia pública</a> e uma <a href="/politica-editorial/">política editorial</a> que podes consultar.</p>
+  <ul>
+    <li>Partimos sempre dos custos reais: comissões, franquias, permanências e condições.</li>
+    <li>Indicamos as fontes e a data da última verificação.</li>
+    <li>Quando uma oferta não compensa, dizemos, mesmo que seja de um parceiro.</li>
+  </ul>
+  <h2>Como nos financiamos</h2>
+  <p>
+    Parte das ligações são de afiliados: se contratares através delas podemos receber uma comissão, sem custo
+    adicional para ti. Explicamos tudo no <a href="/aviso-afiliacao/">aviso de afiliação</a>.
+  </p>
+  <h2>O que não somos</h2>
+  <p>
+    Não somos banco, seguradora, mediador de seguros nem intermediário de crédito. Não recolhemos pedidos de
+    crédito nem de seguro: a contratação é sempre feita diretamente com a entidade, que é quem te dá as
+    condições finais. O nosso conteúdo é informativo e não substitui aconselhamento profissional.
+  </p>
+  <p>Contacto: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+</Pagina>

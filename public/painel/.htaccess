@@ -1,0 +1,12 @@
+# Painel Joclau
+Options -Indexes
+DirectoryIndex index.php index.html
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Cache-Control "no-store"
+</IfModule>
+<FilesMatch "\.(json)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-store"
+  </IfModule>
+</FilesMatch>

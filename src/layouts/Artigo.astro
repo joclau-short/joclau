@@ -1,0 +1,110 @@
+---
+import Base from './Base.astro';
+import Breadcrumbs, { type Migalha } from '../components/Breadcrumbs.astro';
+import AvisoAfiliacao from '../components/AvisoAfiliacao.astro';
+import Faq from '../components/Faq.astro';
+import Cartao from '../components/Cartao.astro';
+import AutorCaixa from '../components/AutorCaixa.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, segmentoPorSlug, CTA_POR_SEGMENTO } from '../data/site';
+import { dataPT } from '../lib/util';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  segmento: string;
+  publicado: Date;
+  atualizado?: Date;
+  etiqueta: string;
+  migalhas: Migalha[];
+  minutos: number;
+  afiliados?: boolean;
+  faq?: { p: string; r: string }[];
+  fontes?: { nome: string; url: string }[];
+  noticia?: boolean;
+  indice?: { slug: string; text: string }[];
+  imagem?: string;
+  imagemAlt?: string;
+  relacionados?: { url: string; titulo: string; descricao: string; segmento: string; etiqueta?: string }[];
+}
+const p = Astro.props;
+const seg = segmentoPorSlug(p.segmento);
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const iniciais = SITE.responsavel.split(' ').map((x) => x[0]).join('').slice(0, 2);
+const revisto = p.atualizado ?? p.publicado;
+const ctaBase = CTA_POR_SEGMENTO[p.segmento] ?? CTA_POR_SEGMENTO.financas;
+const cta = ctaBase.url === Astro.url.pathname ? CTA_POR_SEGMENTO.financas : ctaBase;
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': p.noticia ? 'NewsArticle' : 'Article',
+    headline: p.titulo,
+    description: p.descricao,
+    inLanguage: 'pt-PT',
+    datePublished: p.publicado.toISOString(),
+    dateModified: revisto.toISOString(),
+    mainEntityOfPage: canonical,
+    articleSection: seg?.nome,
+    image: `${SITE.url}${p.imagem ?? '/og-default.png'}`,
+    author: { '@type': 'Person', name: SITE.responsavel, url: `${SITE.url}/sobre/` },
+    publisher: { '@type': 'Organization', name: SITE.nome, url: SITE.url, logo: { '@type': 'ImageObject', url: `${SITE.url}/favicon.svg` } },
+  },
+];
+---
+<Base titulo={p.titulo} descricao={p.descricao} tipo="article" jsonld={jsonld} imagem={p.imagem}>
+  <article style={`--cor:${seg?.cor}`}>
+    <header class="pag-topo">
+      <div class="wrap">
+        <Breadcrumbs itens={p.migalhas} />
+        <p class="artigo__etiqueta"><Icon nome={seg?.icone ?? 'newspaper'} tamanho={16} /> {p.etiqueta}</p>
+        <h1 style="max-width:22ch">{p.titulo}</h1>
+        <p class="pag-topo__lead">{p.descricao}</p>
+        <div class="artigo__meta">
+          <span class="autor-mini"><span class="avatar" aria-hidden="true">{iniciais}</span> <a href="/sobre/">{SITE.responsavel}</a></span>
+          <span><Icon nome="clock" tamanho={15} /> {p.minutos} min de leitura</span>
+          <span class="verificado"><Icon nome="badge-check" tamanho={15} /> Revisto a <time datetime={revisto.toISOString()}>{dataPT(revisto)}</time></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap artigo__corpo">
+      <div class="prosa">
+        {p.imagem && <img class="artigo__img" src={p.imagem} alt={p.imagemAlt ?? ''} width="1200" height="675" fetchpriority="high" decoding="async" />}
+        {p.afiliados && <AvisoAfiliacao />}
+        <slot />
+        {p.fontes && p.fontes.length > 0 && (
+          <section class="fontes">
+            <h2>Fontes</h2>
+            <ul>{p.fontes.map((f) => <li><a href={f.url} rel="noopener" target="_blank">{f.nome}</a></li>)}</ul>
+          </section>
+        )}
+        {p.faq && <Faq itens={p.faq} />}
+        <AutorCaixa />
+      </div>
+      <aside class="lateral" data-pagefind-ignore>
+        {p.indice && p.indice.length > 2 && (
+          <nav class="indice" aria-label="Neste artigo">
+            <h2>Neste artigo</h2>
+            <ol>{p.indice.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </nav>
+        )}
+        <form class="caixa-pesquisa" action="/pesquisa/" role="search">
+          <label for="q-lateral" class="visualmente-oculto">Pesquisar no site</label>
+          <input id="q-lateral" name="q" type="search" placeholder="Pesquisar no Joclau…" />
+        </form>
+        <div class="caixa-cta">
+          <h2>{cta.titulo}</h2>
+          <p>{cta.texto}</p>
+          <a class="botao botao--verde botao--pequeno" href={cta.url}>{cta.botao}</a>
+        </div>
+      </aside>
+    </div>
+  </article>
+  {p.relacionados && p.relacionados.length > 0 && (
+    <section class="wrap relacionados" data-pagefind-ignore>
+      <h2>Continua a ler</h2>
+      <div class="grelha">{p.relacionados.map((r) => <Cartao {...r} />)}</div>
+    </section>
+  )}
+</Base>

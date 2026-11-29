@@ -1,0 +1,84 @@
+---
+import Calculadora from '../../layouts/Calculadora.astro';
+
+const faq = [
+  { p: 'Os preços por defeito estão atualizados?', r: 'Não: são apenas um ponto de partida. Os preços dos combustíveis e da eletricidade mudam todas as semanas. Substitui-os pelos que pagas, que estão no talão do posto ou na tua fatura da luz.' },
+  { p: 'A calculadora inclui manutenção, seguro e IUC?', r: 'Não. Compara só o custo da energia (combustível ou eletricidade) por quilómetro. Para uma decisão de compra, soma também a diferença de preço do carro, manutenção, seguro e impostos.' },
+  { p: 'Porque é que o carregamento público pesa tanto?', r: 'Carregar em casa, sobretudo em horário de vazio, costuma ser bastante mais barato do que em postos públicos rápidos. Quanto maior a percentagem de carregamentos fora de casa, menor a poupança.' },
+];
+---
+<Calculadora
+  titulo="Custo por km: elétrico vs. combustão"
+  tituloSeo="Custo por km: carro elétrico vs. gasolina ou gasóleo"
+  descricao="Compara quanto custa cada quilómetro num carro elétrico e num carro a gasolina ou gasóleo, e quanto poupas por ano. Calculadora gratuita."
+  lead="Quanto custa cada quilómetro com o teu carro e quanto poupavas por ano com a alternativa."
+  icone="fuel"
+  cor="#dc2626"
+  slug="custo-por-km"
+  faq={faq}
+>
+  <div class="calc">
+    <form id="calc-km" onsubmit="return false">
+      <fieldset>
+        <legend>Utilização</legend>
+        <label class="campo"><span class="campo__rotulo">Quilómetros por ano</span><span class="campo__in"><input type="number" name="km" value="15000" min="0" step="500" inputmode="numeric" /><span class="campo__suf">km</span></span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Carro a combustão</legend>
+        <label class="campo"><span class="campo__rotulo">Consumo médio</span><span class="campo__in"><input type="number" name="lcons" value="6" min="0" step="0.1" inputmode="decimal" /><span class="campo__suf">L/100 km</span></span></label>
+        <label class="campo"><span class="campo__rotulo">Preço do combustível</span><span class="campo__in"><input type="number" name="lpreco" value="1.70" min="0" step="0.01" inputmode="decimal" /><span class="campo__suf">€/L</span></span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Carro elétrico</legend>
+        <label class="campo"><span class="campo__rotulo">Consumo médio</span><span class="campo__in"><input type="number" name="econs" value="16" min="0" step="0.5" inputmode="decimal" /><span class="campo__suf">kWh/100 km</span></span></label>
+        <label class="campo"><span class="campo__rotulo">Preço da eletricidade em casa</span><span class="campo__in"><input type="number" name="ecasa" value="0.15" min="0" step="0.01" inputmode="decimal" /><span class="campo__suf">€/kWh</span></span></label>
+        <label class="campo"><span class="campo__rotulo">Preço médio em postos públicos</span><span class="campo__in"><input type="number" name="epub" value="0.45" min="0" step="0.01" inputmode="decimal" /><span class="campo__suf">€/kWh</span></span></label>
+        <label class="campo"><span class="campo__rotulo">Carregamentos fora de casa</span><span class="campo__in"><input type="number" name="epct" value="20" min="0" max="100" step="5" inputmode="numeric" /><span class="campo__suf">%</span></span></label>
+      </fieldset>
+    </form>
+    <aside class="calc__res" aria-live="polite">
+      <p class="calc__res-rot">Poupança anual com o elétrico</p>
+      <p class="calc__res-num" id="r-poup">—</p>
+      <dl class="calc__lista">
+        <div><dt>Combustão: por km</dt><dd id="r-ckm">—</dd></div>
+        <div><dt>Elétrico: por km</dt><dd id="r-ekm">—</dd></div>
+        <div><dt>Combustão: por ano</dt><dd id="r-cano">—</dd></div>
+        <div><dt>Elétrico: por ano</dt><dd id="r-eano">—</dd></div>
+      </dl>
+      <p class="calc__nota">Só custos de energia. Valores por defeito ilustrativos: usa os teus.</p>
+    </aside>
+  </div>
+
+  <Fragment slot="texto">
+    <h2>O que esta conta não mostra</h2>
+    <p>
+      O custo por quilómetro é só uma parte da decisão. Um carro elétrico costuma ser mais caro à compra, mas pode ter
+      manutenção mais simples. Para quem conduz muito, como motoristas TVDE, a diferença por quilómetro multiplica-se
+      depressa. Experimenta também a <a href="/ferramentas/calculadora-tvde/">calculadora de rendimento TVDE</a>.
+    </p>
+    <p>Lê também: <a href="/auto/carro-eletrico-ou-combustao/">carro elétrico ou a combustão: quando compensa</a>.</p>
+  </Fragment>
+
+  <script>
+    const f = document.getElementById('calc-km') as HTMLFormElement;
+    const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+    const eur3 = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 3, maximumFractionDigits: 3 });
+    const v = (n: string) => Math.max(0, parseFloat((f.elements.namedItem(n) as HTMLInputElement).value.replace(',', '.')) || 0);
+    const mostrar = (id: string, t: string) => { document.getElementById(id)!.textContent = t; };
+    function calcular() {
+      const km = v('km');
+      const ckm = v('lcons') / 100 * v('lpreco');
+      const pub = Math.min(100, v('epct')) / 100;
+      const precoE = v('ecasa') * (1 - pub) + v('epub') * pub;
+      const ekm = v('econs') / 100 * precoE;
+      mostrar('r-ckm', eur3.format(ckm));
+      mostrar('r-ekm', eur3.format(ekm));
+      mostrar('r-cano', eur.format(ckm * km));
+      mostrar('r-eano', eur.format(ekm * km));
+      mostrar('r-poup', eur.format((ckm - ekm) * km));
+      document.getElementById('r-poup')!.classList.toggle('negativo', ckm < ekm);
+    }
+    f.addEventListener('input', calcular);
+    calcular();
+  </script>
+</Calculadora>

@@ -1,0 +1,38 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  tipo?: 'website' | 'article';
+  imagem?: string;
+  noindex?: boolean;
+  jsonld?: Record<string, unknown>[];
+}
+
+const { titulo, descricao, tipo = 'website', imagem = '/og-default.png', noindex = false, jsonld = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const tituloCompleto = Astro.url.pathname === '/' ? `${SITE.nome} — ${SITE.slogan}` : `${titulo} | ${SITE.nome}`;
+const imagemAbs = new URL(imagem, SITE.url).href;
+---
+<title>{tituloCompleto}</title>
+<meta name="description" content={descricao} />
+<link rel="canonical" href={canonical} />
+{noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+
+<meta property="og:site_name" content={SITE.nome} />
+<meta property="og:locale" content="pt_PT" />
+<meta property="og:type" content={tipo} />
+<meta property="og:title" content={titulo} />
+<meta property="og:description" content={descricao} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imagemAbs} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={titulo} />
+<meta name="twitter:description" content={descricao} />
+<meta name="twitter:image" content={imagemAbs} />
+
+<link rel="alternate" type="application/rss+xml" title={`${SITE.nome} — Notícias`} href="/noticias/rss.xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+{jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}

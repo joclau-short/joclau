@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import Cartao from '../components/Cartao.astro';
+import Icon from '../components/Icon.astro';
+import { SEGMENTOS, SITE } from '../data/site';
+import { FERRAMENTAS } from '../data/ferramentas';
+import { artigosPublicados, noticiasPublicadas, urlArtigo, urlNoticia, TIPO_LABEL, cartaoArtigo, cartaoNoticia } from '../lib/util';
+
+const artigos = await artigosPublicados();
+const destaques = [...artigos.filter((a) => a.data.destaque), ...artigos.filter((a) => !a.data.destaque)].slice(0, 6);
+const noticias = (await noticiasPublicadas()).slice(0, 3);
+
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.nome, url: SITE.url, inLanguage: 'pt-PT', description: SITE.descricao },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.nome, url: SITE.url, logo: `${SITE.url}/favicon.svg`, email: SITE.email },
+];
+
+const atalhos = [
+  { nome: 'Contas bancárias', url: '/comparadores/contas-bancarias/', icone: 'landmark', cor: '#1d4ed8' },
+  { nome: 'Crédito', url: '/ferramentas/simulador-credito/', icone: 'percent', cor: '#0f766e' },
+  { nome: 'Seguro auto', url: '/auto/seguro-automovel-tvde/', icone: 'shield-check', cor: '#dc2626' },
+  { nome: 'Luz e energia', url: '/casa/', icone: 'zap', cor: '#d97706' },
+  { nome: 'Tecnologia', url: '/tecnologia/', icone: 'laptop', cor: '#7c3aed' },
+  { nome: 'Viagens', url: '/viagens/', icone: 'plane', cor: '#0891b2' },
+];
+
+const demo = [
+  { n: 'Conta A', s: 'IBAN PT · MB WAY', v: '0 €/mês', c: '#1d4ed8' },
+  { n: 'Conta B', s: 'Cartão incluído', v: '0 €/mês', c: '#16a34a' },
+  { n: 'Conta C', s: 'Com condições', v: 'Com comissão', c: '#94a3b8' },
+];
+---
+<Base titulo={SITE.nome} descricao={SITE.descricao} jsonld={jsonld}>
+  <section class="heroi">
+    <div class="wrap heroi__grid">
+      <div>
+        <span class="selo"><Icon nome="sparkles" tamanho={15} /> Comparadores e calculadoras grátis</span>
+        <h1>Compara, escolhe e <span>poupa</span> em Portugal.</h1>
+        <p class="heroi__lead">
+          Contas bancárias, crédito, seguros, energia e tecnologia explicados com números reais e fontes oficiais,
+          para decidires em minutos e sem letra miudinha.
+        </p>
+        <p class="pre" style="margin-bottom:.6rem">O que queres comparar?</p>
+        <div class="categorias">
+          {atalhos.map((a) => (
+            <a class="categoria" href={a.url} style={`--cor:${a.cor}`}>
+              <span class="categoria__icone"><Icon nome={a.icone} tamanho={21} /></span>
+              {a.nome}
+            </a>
+          ))}
+        </div>
+        <ul class="heroi__pontos">
+          <li><Icon nome="check" tamanho={17} traco={3} /> 100% gratuito</li>
+          <li><Icon nome="check" tamanho={17} traco={3} /> Sem registo</li>
+          <li><Icon nome="check" tamanho={17} traco={3} /> Dados com fonte e data</li>
+        </ul>
+      </div>
+      <div class="heroi__visual" aria-hidden="true">
+        <div class="demo">
+          <div class="demo__cab"><span class="demo__titulo">Comissão de manutenção</span><span class="demo__etq">Exemplo</span></div>
+          {demo.map((d) => (
+            <div class="demo__linha">
+              <span class="demo__av" style={`background:${d.c}`}>{d.n.slice(-1)}</span>
+              <span><span class="demo__nome">{d.n}</span><br /><span class="demo__sub">{d.s}</span></span>
+              <span class="demo__valor" style={d.c === '#94a3b8' ? 'color:#64748b' : ''}>{d.v}</span>
+            </div>
+          ))}
+          <p class="demo__rodape"><Icon nome="info" tamanho={13} /> Ilustração. Vê os valores reais no comparador.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap bloco">
+    <div class="bloco__cab">
+      <div><p class="pre">Ferramentas</p><h2>Faz as contas em segundos</h2><p>Funcionam no teu navegador. Não guardamos nada do que introduzes.</p></div>
+      <a class="bloco__mais" href="/ferramentas/">Ver todas <Icon nome="arrow-right" tamanho={16} /></a>
+    </div>
+    <div class="grelha grelha--4">
+      {FERRAMENTAS.slice(0, 4).map((f) => (
+        <div class="ferr">
+          <span class="ferr__icone"><Icon nome={f.icone} tamanho={22} /></span>
+          <div><h3><a href={f.url}>{f.nome}</a></h3><p>{f.desc}</p></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap bloco">
+    <div class="bloco__cab"><div><p class="pre">Temas</p><h2>Guias por área</h2></div></div>
+    <div class="grelha grelha--4" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">
+      {SEGMENTOS.map((s) => (
+        <a class="categoria" href={`/${s.slug}/`} style={`--cor:${s.cor}`}>
+          <span class="categoria__icone"><Icon nome={s.icone} tamanho={21} /></span>
+          {s.nome}
+          <span style="font-family:var(--corpo);font-weight:400;font-size:.86rem;color:var(--texto-2);line-height:1.45">{s.descricao}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {destaques.length > 0 && (
+    <section class="wrap bloco">
+      <div class="bloco__cab"><div><p class="pre">Guias</p><h2>Mais lidos e recomendados</h2></div></div>
+      <div class="grelha">
+        {destaques.map((a) => (
+          <Cartao {...cartaoArtigo(a)} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="bloco bloco--cinza">
+    <div class="wrap">
+      <div class="bloco__cab"><div><p class="pre">Como trabalhamos</p><h2>Independentes, transparentes e com contas feitas</h2></div></div>
+      <div class="passos">
+        <div class="passo"><span class="passo__num">1</span><h3>Fontes oficiais</h3><p>Partimos dos preçários, das condições gerais e de entidades como o Banco de Portugal, a ASF e a ERSE.</p></div>
+        <div class="passo"><span class="passo__num">2</span><h3>Custos reais</h3><p>Comparamos o que pagas de facto: comissões, franquias, permanências e condições, não só o preço de capa.</p></div>
+        <div class="passo"><span class="passo__num">3</span><h3>Revisão com data</h3><p>Cada comparador mostra quando foi verificado e as fontes. Se algo mudou, corrigimos. <a href="/como-avaliamos/">Ver metodologia</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  {noticias.length > 0 && (
+    <section class="wrap bloco">
+      <div class="bloco__cab">
+        <div><p class="pre">Atualidade</p><h2>Notícias e dados</h2></div>
+        <a class="bloco__mais" href="/noticias/">Ver todas <Icon nome="arrow-right" tamanho={16} /></a>
+      </div>
+      <div class="grelha">
+        {noticias.map((n) => (
+          <Cartao {...cartaoNoticia(n)} />
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

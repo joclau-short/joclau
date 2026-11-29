@@ -1,0 +1,11 @@
+---
+/** Botão de oferta para usar em páginas .astro (ferramentas, comparadores). */
+import { ofertaPorId } from '../data/ofertas';
+interface Props { id: string; texto?: string }
+const { id, texto } = Astro.props;
+const o = ofertaPorId(id);
+if (!o) throw new Error(`Oferta desconhecida: ${id}`);
+---
+<a class="botao botao--oferta" href={`/ir/${o.id}/`} rel="sponsored nofollow noopener" target="_blank">
+  {texto ?? `Ver ${o.marca}`} <span aria-hidden="true">↗</span>
+</a>

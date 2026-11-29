@@ -1,0 +1,31 @@
+---
+import { SEGMENTOS } from '../data/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+const atual = Astro.url.pathname.split('/')[1] ?? '';
+---
+<div class="faixa">
+  <div class="wrap faixa__in">
+    <span><Icon nome="badge-check" tamanho={15} /> Independente</span>
+    <span><Icon nome="euro" tamanho={15} /> Gratuito para ti</span>
+    <span class="faixa__extra"><Icon nome="file-check" tamanho={15} /> Dados com fonte e data de verificação</span>
+  </div>
+</div>
+<header class="topo">
+  <div class="wrap topo__in">
+    <a href="/" class="topo__logo" aria-label="Joclau — página inicial"><Logo /></a>
+    <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-hidden="true" />
+    <label for="menu-toggle" class="menu-botao" aria-label="Abrir menu"><Icon nome="menu" tamanho={26} /></label>
+    <nav class="menu" aria-label="Principal">
+      <ul>
+        {SEGMENTOS.map((s) => (
+          <li><a href={`/${s.slug}/`} aria-current={atual === s.slug ? 'page' : undefined}>{s.curto}</a></li>
+        ))}
+        <li><a href="/noticias/" aria-current={atual === 'noticias' ? 'page' : undefined}>Notícias</a></li>
+        <li><a href="/ferramentas/" aria-current={atual === 'ferramentas' ? 'page' : undefined}>Calculadoras</a></li>
+      </ul>
+      <a href="/pesquisa/" class="menu__pesquisa" aria-label="Pesquisar no site"><Icon nome="search" tamanho={20} /><span class="so-movel">Pesquisar</span></a>
+      <a href="/comparadores/" class="botao botao--pequeno"><Icon nome="scale" tamanho={17} /> Comparadores</a>
+    </nav>
+  </div>
+</header>

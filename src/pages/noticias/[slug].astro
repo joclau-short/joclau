@@ -1,0 +1,37 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Artigo from '../../layouts/Artigo.astro';
+import { segmentoPorSlug } from '../../data/site';
+import { noticiasPublicadas, tempoLeitura, urlNoticia, cartaoNoticia } from '../../lib/util';
+
+export async function getStaticPaths() {
+  const todas = await noticiasPublicadas();
+  return todas.map((n) => ({ params: { slug: n.id }, props: { noticia: n, todas } }));
+}
+const { noticia, todas } = Astro.props as { noticia: CollectionEntry<'noticias'>; todas: CollectionEntry<'noticias'>[] };
+const { Content, headings } = await render(noticia);
+const indice = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+const seg = segmentoPorSlug(noticia.data.segmento)!;
+const relacionados = todas
+  .filter((n) => n.id !== noticia.id)
+  .slice(0, 3)
+  .map(cartaoNoticia);
+---
+<Artigo
+  titulo={noticia.data.titulo}
+  descricao={noticia.data.descricao}
+  segmento={noticia.data.segmento}
+  publicado={noticia.data.publicado}
+  atualizado={noticia.data.atualizado}
+  etiqueta={`Notícias · ${seg.nome}`}
+  migalhas={[{ nome: 'Notícias', url: '/noticias/' }, { nome: noticia.data.titulo, url: urlNoticia(noticia) }]}
+  minutos={tempoLeitura(noticia)}
+  fontes={noticia.data.fontes}
+  noticia
+  relacionados={relacionados}
+  indice={indice}
+  imagem={noticia.data.imagem}
+  imagemAlt={noticia.data.imagemAlt}
+>
+  <Content />
+</Artigo>

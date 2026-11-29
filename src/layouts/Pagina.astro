@@ -1,0 +1,12 @@
+---
+import Base from './Base.astro';
+import PagTopo from '../components/PagTopo.astro';
+interface Props { titulo: string; descricao: string; noindex?: boolean; icone?: string; lead?: string }
+const { titulo, descricao, noindex, icone, lead } = Astro.props;
+---
+<Base titulo={titulo} descricao={descricao} noindex={noindex}>
+  <PagTopo titulo={titulo} lead={lead ?? descricao} icone={icone} migalhas={[{ nome: titulo, url: Astro.url.pathname }]} />
+  <section class="wrap bloco" style="padding-top:2.2rem">
+    <div class="prosa"><slot /></div>
+  </section>
+</Base>

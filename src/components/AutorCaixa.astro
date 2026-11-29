@@ -1,0 +1,17 @@
+---
+import { SITE } from '../data/site';
+const iniciais = SITE.responsavel.split(' ').map((p) => p[0]).join('').slice(0, 2);
+---
+<section class="autor" aria-label="Sobre o autor">
+  <span class="avatar avatar--g" aria-hidden="true">{iniciais}</span>
+  <div>
+    <h2>{SITE.responsavel}</h2>
+    <p>{SITE.responsavelBio}</p>
+    <p class="autor__links">
+      <a href="/sobre/">Sobre o Joclau</a>
+      <a href="/como-avaliamos/">Como avaliamos</a>
+      <a href="/politica-editorial/">Política editorial</a>
+      <a href="/contacto/">Reportar um erro</a>
+    </p>
+  </div>
+</section>

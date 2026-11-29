@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import PagTopo from '../../components/PagTopo.astro';
+import Icon from '../../components/Icon.astro';
+
+const comps = [
+  { url: '/comparadores/contas-bancarias/', nome: 'Contas bancárias sem comissões', desc: 'Seis contas comparadas: IBAN, cartão, levantamentos e condições.', icone: 'landmark', pronto: true },
+  { url: '', nome: 'Seguros de viagem', desc: 'Coberturas, capitais e exclusões dos principais seguros de viagem.', icone: 'plane', pronto: false },
+  { url: '', nome: 'Cartões de crédito', desc: 'Anuidade, TAEG e vantagens dos cartões disponíveis em Portugal.', icone: 'credit-card', pronto: false },
+  { url: '', nome: 'Contas poupança e depósitos', desc: 'Taxas de juro, prazos e mobilização antecipada.', icone: 'piggy-bank', pronto: false },
+];
+---
+<Base titulo="Comparadores" descricao="Comparadores independentes de produtos financeiros, seguros e serviços em Portugal, com fontes e data de verificação.">
+  <PagTopo pre="Comparadores" titulo="Compara lado a lado" lead="Comparadores independentes, com fontes oficiais e data de verificação em cada produto." icone="scale" migalhas={[{ nome: 'Comparadores', url: '/comparadores/' }]} />
+  <section class="wrap bloco">
+    <div class="grelha">
+      {comps.map((c) => (
+        <div class="ferr" style={c.pronto ? '' : 'opacity:.65'}>
+          <span class="ferr__icone"><Icon nome={c.icone} tamanho={22} /></span>
+          <div>
+            <p class="pre" style="margin:0 0 .2rem;font-size:.7rem">{c.pronto ? 'Disponível' : 'Em preparação'}</p>
+            <h3>{c.pronto ? <a href={c.url}>{c.nome}</a> : c.nome}</h3>
+            <p>{c.desc}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

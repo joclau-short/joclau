@@ -1,0 +1,20 @@
+---
+import Breadcrumbs, { type Migalha } from './Breadcrumbs.astro';
+import Icon from './Icon.astro';
+interface Props { titulo: string; lead?: string; icone?: string; cor?: string; migalhas: Migalha[]; pre?: string }
+const { titulo, lead, icone, cor = '#1d4ed8', migalhas, pre } = Astro.props;
+---
+<section class="pag-topo" style={`--cor:${cor}`}>
+  <div class="wrap">
+    <Breadcrumbs itens={migalhas} />
+    <div class="pag-topo__grid">
+      {icone && <span class="pag-topo__icone"><Icon nome={icone} tamanho={30} /></span>}
+      <div>
+        {pre && <p class="pre">{pre}</p>}
+        <h1>{titulo}</h1>
+        {lead && <p class="pag-topo__lead">{lead}</p>}
+      </div>
+    </div>
+    <slot />
+  </div>
+</section>

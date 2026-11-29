@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PagTopo from '../components/PagTopo.astro';
+---
+<Base titulo="Pesquisar" descricao="Pesquisa em todos os guias, comparadores, calculadoras e notícias do Joclau." indexar={false}>
+  <PagTopo titulo="Pesquisar no Joclau" lead="Guias, comparadores, calculadoras e notícias." icone="search" migalhas={[{ nome: 'Pesquisar', url: '/pesquisa/' }]} />
+  <section class="wrap bloco" style="padding-top:2rem">
+    <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+    <div id="pesquisa" class="pesquisa-caixa"></div>
+    <script is:inline src="/pagefind/pagefind-ui.js"></script>
+    <script is:inline>
+      window.addEventListener('DOMContentLoaded', () => {
+        const ui = new PagefindUI({
+          element: '#pesquisa', showSubResults: true, showImages: false, resetStyles: false,
+          translations: { placeholder: 'O que procuras? Ex.: conta sem comissões, TAEG, seguro de viagem', zero_results: 'Sem resultados para [SEARCH_TERM]', many_results: '[COUNT] resultados para [SEARCH_TERM]', one_result: '1 resultado para [SEARCH_TERM]', load_more: 'Ver mais resultados', clear_search: 'Limpar' },
+        });
+        const q = new URLSearchParams(location.search).get('q');
+        if (q) ui.triggerSearch(q);
+      });
+    </script>
+  </section>
+</Base>

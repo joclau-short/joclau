@@ -1,0 +1,40 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Artigo from '../../layouts/Artigo.astro';
+import { segmentoPorSlug } from '../../data/site';
+import { artigosPublicados, tempoLeitura, urlArtigo, TIPO_LABEL, cartaoArtigo } from '../../lib/util';
+
+export async function getStaticPaths() {
+  const todos = await artigosPublicados();
+  return todos.map((a) => ({
+    params: { segmento: a.data.segmento, slug: a.id },
+    props: { artigo: a, todos },
+  }));
+}
+const { artigo, todos } = Astro.props as { artigo: CollectionEntry<'artigos'>; todos: CollectionEntry<'artigos'>[] };
+const { Content, headings } = await render(artigo);
+const indice = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+const seg = segmentoPorSlug(artigo.data.segmento)!;
+const relacionados = todos
+  .filter((a) => a.id !== artigo.id && a.data.segmento === artigo.data.segmento)
+  .slice(0, 3)
+  .map(cartaoArtigo);
+---
+<Artigo
+  titulo={artigo.data.titulo}
+  descricao={artigo.data.descricao}
+  segmento={artigo.data.segmento}
+  publicado={artigo.data.publicado}
+  atualizado={artigo.data.atualizado}
+  etiqueta={`${seg.nome} · ${TIPO_LABEL[artigo.data.tipo]}`}
+  migalhas={[{ nome: seg.nome, url: `/${seg.slug}/` }, { nome: artigo.data.titulo, url: urlArtigo(artigo) }]}
+  minutos={tempoLeitura(artigo)}
+  afiliados={artigo.data.afiliados}
+  faq={artigo.data.faq}
+  relacionados={relacionados}
+  indice={indice}
+  imagem={artigo.data.imagem}
+  imagemAlt={artigo.data.imagemAlt}
+>
+  <Content />
+</Artigo>

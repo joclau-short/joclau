@@ -1,0 +1,105 @@
+# Editor de artigos do Joclau (Sveltia CMS).
+# Cada artigo guardado aqui é gravado no GitHub; o GitHub reconstrói o site
+# e publica-o no Hostinger automaticamente (ver .github/workflows/deploy.yml).
+backend:
+  name: github
+  repo: joclau-short/joclau
+  branch: main
+  commit_messages:
+    create: 'Novo: {{slug}}'
+    update: 'Atualizado: {{slug}}'
+    delete: 'Apagado: {{slug}}'
+
+locale: pt
+site_url: https://joclau.com
+display_url: https://joclau.com
+logo_url: /favicon.svg
+media_folder: public/imagens/artigos
+public_folder: /imagens/artigos
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+collections:
+  - name: artigos
+    label: Guias e comparações
+    label_singular: Guia
+    folder: src/content/artigos
+    create: true
+    slug: '{{slug}}'
+    identifier_field: titulo
+    summary: '{{titulo}} · {{segmento}}'
+    sortable_fields: [publicado, titulo, segmento]
+    preview_path: '{{segmento}}/{{slug}}/'
+    fields:
+      - { label: Título, name: titulo, widget: string, hint: 'Com a palavra-chave principal. Ideal até 65 caracteres.' }
+      - { label: Descrição (aparece no Google), name: descricao, widget: text, hint: 'Máximo 170 caracteres.' }
+      - label: Tema
+        name: segmento
+        widget: select
+        options:
+          - { label: Finanças e Seguros, value: financas }
+          - { label: Casa e Energia, value: casa }
+          - { label: Auto e Mobilidade, value: auto }
+          - { label: Tecnologia, value: tecnologia }
+          - { label: Viagens, value: viagens }
+      - label: Tipo
+        name: tipo
+        widget: select
+        default: guia
+        options:
+          - { label: Guia, value: guia }
+          - { label: Comparação, value: comparacao }
+          - { label: Análise, value: analise }
+      - { label: Data de publicação, name: publicado, widget: datetime, format: 'YYYY-MM-DD', time_format: false }
+      - { label: Data de revisão, name: atualizado, widget: datetime, format: 'YYYY-MM-DD', time_format: false, required: false }
+      - { label: Imagem de destaque, name: imagem, widget: image, required: false, hint: 'Formato 16:9, idealmente 1200×675 em WebP.' }
+      - { label: Descrição da imagem, name: imagemAlt, widget: string, required: false }
+      - { label: Destaque na página inicial, name: destaque, widget: boolean, default: false }
+      - { label: Tem links de afiliados, name: afiliados, widget: boolean, default: false, hint: 'Mostra o aviso de transparência no topo do artigo.' }
+      - label: Perguntas frequentes
+        name: faq
+        widget: list
+        required: false
+        fields:
+          - { label: Pergunta, name: p, widget: string }
+          - { label: Resposta, name: r, widget: text }
+      - { label: Rascunho (não publicar), name: rascunho, widget: boolean, default: false }
+      - { label: Texto, name: body, widget: markdown, hint: 'Links de ofertas: usar /ir/identificador/ (ver Ofertas no painel).' }
+
+  - name: noticias
+    label: Notícias e dados
+    label_singular: Notícia
+    folder: src/content/noticias
+    create: true
+    slug: '{{slug}}'
+    identifier_field: titulo
+    summary: '{{titulo}} · {{publicado}}'
+    sortable_fields: [publicado, titulo]
+    preview_path: 'noticias/{{slug}}/'
+    fields:
+      - { label: Título, name: titulo, widget: string }
+      - { label: Descrição (aparece no Google), name: descricao, widget: text, hint: 'Máximo 170 caracteres.' }
+      - label: Tema
+        name: segmento
+        widget: select
+        options:
+          - { label: Finanças e Seguros, value: financas }
+          - { label: Casa e Energia, value: casa }
+          - { label: Auto e Mobilidade, value: auto }
+          - { label: Tecnologia, value: tecnologia }
+          - { label: Viagens, value: viagens }
+      - { label: Data de publicação, name: publicado, widget: datetime, format: 'YYYY-MM-DD', time_format: false }
+      - { label: Data de revisão, name: atualizado, widget: datetime, format: 'YYYY-MM-DD', time_format: false, required: false }
+      - { label: Imagem de destaque, name: imagem, widget: image, required: false }
+      - { label: Descrição da imagem, name: imagemAlt, widget: string, required: false }
+      - label: Fontes
+        name: fontes
+        widget: list
+        required: false
+        fields:
+          - { label: Nome da fonte, name: nome, widget: string }
+          - { label: Endereço, name: url, widget: string }
+      - { label: Rascunho (não publicar), name: rascunho, widget: boolean, default: false }
+      - { label: Texto, name: body, widget: markdown }

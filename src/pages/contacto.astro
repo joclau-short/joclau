@@ -1,0 +1,39 @@
+---
+import Pagina from '../layouts/Pagina.astro';
+import { SITE } from '../data/site';
+---
+<Pagina titulo="Contacto" descricao="Fala com o Joclau: correções, sugestões de temas e parcerias." icone="user">
+  <p>Encontraste um erro, tens uma sugestão de tema ou queres propor uma parceria? Escreve-nos. Respondemos normalmente em poucos dias úteis e as correções a valores têm prioridade.</p>
+
+  <div id="formulario">
+    <p class="aviso estado" data-estado="ok" hidden style="background:#ecfdf3;border-color:#bbf7d0;color:#166534">Mensagem enviada. Obrigado! Vamos responder para o e-mail que indicaste.</p>
+    <p class="aviso estado" data-estado="erro" hidden>Não foi possível enviar. Confirma o nome, o e-mail e a mensagem e tenta de novo.</p>
+    <p class="aviso estado" data-estado="limite" hidden>Recebemos várias mensagens tuas seguidas. Tenta de novo daqui a uma hora.</p>
+
+    <form class="form-contacto" method="post" action="/painel/contacto.php">
+      <label>Nome<input name="nome" required maxlength="120" autocomplete="name" /></label>
+      <label>E-mail<input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+      <label>Assunto
+        <select name="assunto">
+          <option>Correção de um valor ou erro</option>
+          <option>Sugestão de tema</option>
+          <option>Parceria ou publicidade</option>
+          <option>Outro assunto</option>
+        </select>
+      </label>
+      <label>Mensagem<textarea name="mensagem" required rows="6" maxlength="5000"></textarea></label>
+      <label class="armadilha" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <input type="hidden" name="t" value="" />
+      <p class="form-contacto__nota">Usamos os teus dados apenas para responder. Vê a <a href="/privacidade/">política de privacidade</a>.</p>
+      <button class="botao" type="submit">Enviar mensagem</button>
+    </form>
+  </div>
+
+  <p>Também podes escrever diretamente para <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+
+  <script is:inline>
+    document.querySelector('.form-contacto input[name="t"]').value = Date.now();
+    const est = new URLSearchParams(location.search).get('estado');
+    if (est) { const el = document.querySelector('.estado[data-estado="' + est + '"]'); if (el) el.hidden = false; }
+  </script>
+</Pagina>

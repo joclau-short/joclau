@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import PagTopo from '../../components/PagTopo.astro';
+import Cartao from '../../components/Cartao.astro';
+import { noticiasPublicadas, urlNoticia, cartaoNoticia } from '../../lib/util';
+
+const noticias = await noticiasPublicadas();
+---
+<Base titulo="Notícias e dados" descricao="Atualidade, números e mudanças que mexem com a tua carteira: finanças, seguros, tecnologia, viagens, casa e mobilidade em Portugal.">
+  <PagTopo titulo="Notícias e dados" lead="O que mudou, o que vai mudar e o que isso significa para ti, sempre com a fonte à vista." icone="newspaper" migalhas={[{ nome: 'Notícias', url: '/noticias/' }]} />
+  <section class="wrap bloco">
+    <div class="grelha">
+      {noticias.map((n) => (
+        <Cartao {...cartaoNoticia(n)} />
+      ))}
+    </div>
+  </section>
+</Base>

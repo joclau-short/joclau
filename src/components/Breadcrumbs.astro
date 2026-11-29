@@ -1,0 +1,25 @@
+---
+import { SITE } from '../data/site';
+export type Migalha = { nome: string; url: string };
+interface Props { itens: Migalha[] }
+const { itens } = Astro.props;
+const todos = [{ nome: 'Início', url: '/' }, ...itens];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: todos.map((m, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: m.nome,
+    item: new URL(m.url, SITE.url).href,
+  })),
+};
+---
+<nav class="migalhas" aria-label="Estás aqui">
+  <ol>
+    {todos.map((m, i) => (
+      <li>{i < todos.length - 1 ? <a href={m.url}>{m.nome}</a> : <span aria-current="page">{m.nome}</span>}</li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(jsonld)} />

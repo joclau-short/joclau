@@ -1,0 +1,89 @@
+---
+import Calculadora from '../../layouts/Calculadora.astro';
+
+const faq = [
+  { p: 'Qual a diferença entre TAN e TAEG?', r: 'A TAN é a taxa de juro do empréstimo. A TAEG inclui, além dos juros, os outros custos obrigatórios (comissões, seguros exigidos, impostos), expressos em taxa anual. Para comparar propostas, usa sempre a TAEG.' },
+  { p: 'A TAEG desta calculadora é igual à do banco?', r: 'É uma aproximação: considera os juros, a comissão inicial e os custos mensais que introduzires. O Imposto do Selo e outros encargos específicos podem fazer variar o valor. A TAEG oficial está na FINE (Ficha de Informação Normalizada) que o banco é obrigado a entregar.' },
+  { p: 'Que tipo de prestação usa o simulador?', r: 'Prestações constantes (método francês), o mais comum no crédito pessoal e automóvel em Portugal: a prestação é igual todos os meses e a parte de juros vai diminuindo.' },
+];
+---
+<Calculadora
+  titulo="Simulador de prestação de crédito"
+  tituloSeo="Simulador de crédito pessoal: prestação, juros e TAEG"
+  descricao="Calcula a prestação mensal, o total de juros, o custo total e uma TAEG aproximada de qualquer crédito pessoal ou automóvel. Grátis e sem registo."
+  lead="Calcula a prestação mensal, o total de juros e o custo real de um crédito antes de assinar."
+  icone="percent"
+  cor="#0f766e"
+  slug="simulador-credito"
+  faq={faq}
+>
+  <div class="calc">
+    <form class="calc__form" id="calc-credito" onsubmit="return false">
+      <fieldset>
+        <legend>Empréstimo</legend>
+        <label class="campo"><span class="campo__rotulo">Montante a pedir</span><span class="campo__in"><input type="number" name="montante" value="10000" min="0" step="100" inputmode="decimal" /><span class="campo__suf">€</span></span></label>
+        <label class="campo"><span class="campo__rotulo">Taxa de juro anual (TAN)</span><span class="campo__in"><input type="number" name="tan" value="8" min="0" step="0.1" inputmode="decimal" /><span class="campo__suf">%</span></span></label>
+        <label class="campo"><span class="campo__rotulo">Prazo</span><span class="campo__in"><input type="number" name="prazo" value="60" min="1" step="1" inputmode="numeric" /><span class="campo__suf">meses</span></span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Outros custos</legend>
+        <label class="campo"><span class="campo__rotulo">Comissão de abertura / dossier</span><span class="campo__in"><input type="number" name="abertura" value="0" min="0" step="10" inputmode="decimal" /><span class="campo__suf">€</span></span></label>
+        <label class="campo"><span class="campo__rotulo">Custos mensais (seguro, processamento)</span><span class="campo__in"><input type="number" name="mensal" value="0" min="0" step="1" inputmode="decimal" /><span class="campo__suf">€/mês</span></span><span class="campo__ajuda">Deixa a 0 se não houver. Os valores do teu caso estão na FINE da proposta.</span></label>
+      </fieldset>
+    </form>
+    <aside class="calc__res" aria-live="polite">
+      <p class="calc__res-rot">Prestação mensal</p>
+      <p class="calc__res-num" id="r-prest">—</p>
+      <dl class="calc__lista">
+        <div><dt>Total de juros</dt><dd id="r-juros">—</dd></div>
+        <div><dt>Outros custos</dt><dd id="r-custos">—</dd></div>
+        <div><dt>Total a pagar</dt><dd id="r-total">—</dd></div>
+        <div><dt>TAEG aproximada</dt><dd id="r-taeg">—</dd></div>
+      </dl>
+      <p class="calc__nota">Prestações constantes. A TAEG é uma estimativa e não inclui o Imposto do Selo.</p>
+    </aside>
+  </div>
+
+  <Fragment slot="texto">
+    <h2>Como ler o resultado</h2>
+    <p>
+      O <strong>total a pagar</strong> é o número que mais importa: mostra quanto o crédito te custa de facto.
+      Repara como alongar o prazo baixa a prestação mas aumenta muito o total de juros. Antes de decidir, pede a
+      FINE a pelo menos duas entidades e compara a TAEG e o montante total imputado ao consumidor (MTIC).
+    </p>
+    <p>Lê também: <a href="/financas/tan-taeg-credito-pessoal/">TAN e TAEG: o que significam e como comparar créditos</a>.</p>
+  </Fragment>
+
+  <script>
+    const f = document.getElementById('calc-credito') as HTMLFormElement;
+    const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+    const pct = new Intl.NumberFormat('pt-PT', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const v = (n: string) => Math.max(0, parseFloat((f.elements.namedItem(n) as HTMLInputElement).value.replace(',', '.')) || 0);
+    const mostrar = (id: string, t: string) => { document.getElementById(id)!.textContent = t; };
+
+    function taeg(liquido: number, pag: number, n: number) {
+      if (liquido <= 0 || pag * n <= liquido) return 0;
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 100; i++) {
+        const r = (lo + hi) / 2;
+        const vp = pag * (1 - Math.pow(1 + r, -n)) / r;
+        if (vp > liquido) lo = r; else hi = r;
+      }
+      return Math.pow(1 + (lo + hi) / 2, 12) - 1;
+    }
+
+    function calcular() {
+      const P = v('montante'), n = Math.max(1, Math.round(v('prazo'))), i = v('tan') / 100 / 12;
+      const prest = i === 0 ? P / n : P * i / (1 - Math.pow(1 + i, -n));
+      const juros = prest * n - P;
+      const custos = v('abertura') + v('mensal') * n;
+      mostrar('r-prest', eur.format(prest + v('mensal')));
+      mostrar('r-juros', eur.format(juros));
+      mostrar('r-custos', eur.format(custos));
+      mostrar('r-total', eur.format(prest * n + custos));
+      mostrar('r-taeg', pct.format(taeg(P - v('abertura'), prest + v('mensal'), n)));
+    }
+    f.addEventListener('input', calcular);
+    calcular();
+  </script>
+</Calculadora>

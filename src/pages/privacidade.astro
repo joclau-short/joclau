@@ -1,0 +1,30 @@
+---
+import Pagina from '../layouts/Pagina.astro';
+import { SITE } from '../data/site';
+---
+<Pagina titulo="Privacidade e cookies" descricao="Que dados o Joclau recolhe (quase nenhuns) e como usamos cookies." icone="lock">
+  <p><em>Última atualização: 29 de novembro de 2026.</em></p>
+  <h2>Dados que recolhemos</h2>
+  <ul>
+    <li><strong>Calculadoras e comparadores:</strong> funcionam inteiramente no teu navegador. Os valores que introduzes não são enviados para nenhum servidor.</li>
+    <li><strong>Formulário de contacto:</strong> guardamos o nome, o e-mail e a mensagem que nos envias, apenas para te responder. Podes pedir a eliminação a qualquer momento.</li>
+    <li><strong>Estatísticas de visitas:</strong> contamos as páginas visitadas, o site de onde vieste e o tipo de dispositivo, sem cookies. Para distinguir visitantes usamos um código anónimo que muda todos os dias e não permite identificar nem seguir ninguém. O teu endereço IP não é guardado.</li>
+    <li><strong>Cliques em ofertas:</strong> quando clicas num link de um parceiro, registamos de forma anónima a oferta, a página de onde vieste, o tipo de dispositivo e a data. Não guardamos o teu endereço IP nem qualquer dado que te identifique.</li>
+  </ul>
+  <h2>Cookies</h2>
+  <p>
+    O nosso site não instala cookies próprios. Quando clicas num link de afiliado, o site do parceiro (ou a rede de
+    afiliados) pode instalar cookies para registar que vieste do Joclau. Esses cookies são da responsabilidade do
+    parceiro e regem-se pela política de privacidade dele.
+  </p>
+  <p>
+    Se no futuro adicionarmos estatísticas de visitas ou outras ferramentas que usem cookies, atualizamos esta
+    página e pedimos o teu consentimento quando a lei o exigir.
+  </p>
+  <h2>Os teus direitos</h2>
+  <p>
+    Ao abrigo do RGPD, podes pedir acesso, retificação ou apagamento de dados pessoais através de
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Podes também apresentar queixa à
+    <a href="https://www.cnpd.pt/" target="_blank" rel="noopener">CNPD</a>.
+  </p>
+</Pagina>

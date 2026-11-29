@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import PagTopo from '../../components/PagTopo.astro';
+import Cartao from '../../components/Cartao.astro';
+import Icon from '../../components/Icon.astro';
+import { SEGMENTOS, SITE, type Segmento } from '../../data/site';
+import { FERRAMENTAS } from '../../data/ferramentas';
+import { artigosPublicados, noticiasPublicadas, urlArtigo, urlNoticia, TIPO_LABEL, cartaoArtigo, cartaoNoticia } from '../../lib/util';
+
+export function getStaticPaths() {
+  return SEGMENTOS.map((s) => ({ params: { segmento: s.slug }, props: { seg: s } }));
+}
+const { seg } = Astro.props as { seg: Segmento };
+
+const artigos = (await artigosPublicados()).filter((a) => a.data.segmento === seg.slug);
+const noticias = (await noticiasPublicadas()).filter((n) => n.data.segmento === seg.slug).slice(0, 6);
+const ferramentasPorSeg: Record<string, string[]> = {
+  financas: ['/comparadores/contas-bancarias/', '/ferramentas/simulador-credito/'],
+  casa: ['/ferramentas/consumo-eletrodomesticos/'],
+  auto: ['/ferramentas/custo-por-km/', '/ferramentas/calculadora-tvde/'],
+};
+const ferramentas = FERRAMENTAS.filter((f) => (ferramentasPorSeg[seg.slug] ?? []).includes(f.url));
+
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: seg.nome, description: seg.descricao, url: `${SITE.url}/${seg.slug}/`, inLanguage: 'pt-PT' },
+];
+---
+<Base titulo={`${seg.nome}: guias, comparadores e notícias`} descricao={seg.descricao} jsonld={jsonld}>
+  <PagTopo titulo={seg.nome} lead={seg.descricao} icone={seg.icone} cor={seg.cor} migalhas={[{ nome: seg.nome, url: `/${seg.slug}/` }]} />
+
+  {ferramentas.length > 0 && (
+    <section class="wrap bloco">
+      <div class="bloco__cab"><div><p class="pre">Comparar e calcular</p><h2>Ferramentas de {seg.curto.toLowerCase()}</h2></div></div>
+      <div class="grelha grelha--4">
+        {ferramentas.map((f) => (
+          <div class="ferr">
+            <span class="ferr__icone"><Icon nome={f.icone} tamanho={22} /></span>
+            <div><h3><a href={f.url}>{f.nome}</a></h3><p>{f.desc}</p></div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="wrap bloco">
+    <div class="bloco__cab"><div><p class="pre">Guias</p><h2>Tudo sobre {seg.curto.toLowerCase()}</h2></div></div>
+    {artigos.length === 0 ? <p class="vazio">Os primeiros guias desta secção estão a ser preparados.</p> : (
+      <div class="grelha">
+        {artigos.map((a) => (
+          <Cartao {...cartaoArtigo(a)} />
+        ))}
+      </div>
+    )}
+  </section>
+
+  {noticias.length > 0 && (
+    <section class="wrap bloco">
+      <div class="bloco__cab"><div><p class="pre">Atualidade</p><h2>Notícias e dados</h2></div></div>
+      <div class="grelha">
+        {noticias.map((n) => (
+          <Cartao {...cartaoNoticia(n)} />
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

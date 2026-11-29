@@ -1,0 +1,18 @@
+---
+/** Ícone Lucide embutido como SVG (sem pedidos extra ao servidor). */
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+interface Props { nome: string; tamanho?: number; class?: string; traco?: number }
+const { nome, tamanho = 20, class: classe = '', traco = 2 } = Astro.props;
+const require = createRequire(import.meta.url);
+const caminho = require.resolve(`lucide-static/icons/${nome}.svg`);
+let svg = readFileSync(caminho, 'utf8')
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/width="24"/, `width="${tamanho}"`)
+  .replace(/height="24"/, `height="${tamanho}"`)
+  .replace(/stroke-width="2"/, `stroke-width="${traco}"`)
+  .replace('<svg', `<svg aria-hidden="true" focusable="false" class="icone ${classe}"`)
+  .replace(/class="lucide[^"]*"/, '');
+---
+<Fragment set:html={svg} />

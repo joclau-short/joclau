@@ -1,0 +1,138 @@
+---
+import Base from '../../layouts/Base.astro';
+import PagTopo from '../../components/PagTopo.astro';
+import AutorCaixa from '../../components/AutorCaixa.astro';
+import Faq from '../../components/Faq.astro';
+import { SITE } from '../../data/site';
+
+const faq = [
+  {
+    p: 'Os valores por defeito são reais?',
+    r: 'São apenas um ponto de partida para a calculadora funcionar. Substitui-os pelos teus: comissão da plataforma, percentagem do operador TVDE, consumo do carro e preço do combustível variam muito de caso para caso.',
+  },
+  {
+    p: 'O resultado já inclui impostos?',
+    r: 'Não. A calculadora mostra o rendimento antes de IRS e Segurança Social, porque estes dependem do teu regime (por exemplo, trabalhador independente em categoria B ou contrato com um operador). Usa o resultado como base para falar com o teu contabilista.',
+  },
+  {
+    p: 'Os dados que introduzo ficam guardados?',
+    r: 'Não. Tudo é calculado no teu navegador e nada é enviado para o Joclau nem para terceiros.',
+  },
+];
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de rendimento TVDE',
+    url: `${SITE.url}/ferramentas/calculadora-tvde/`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Qualquer (navegador)',
+    inLanguage: 'pt-PT',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+];
+
+const campos = [
+  { grupo: 'Faturação', itens: [
+    { id: 'bruto', rotulo: 'Faturação bruta por semana', sufixo: '€', valor: 700, passo: 10 },
+    { id: 'horas', rotulo: 'Horas de trabalho por semana', sufixo: 'h', valor: 45, passo: 1 },
+    { id: 'comissao', rotulo: 'Comissão da plataforma', sufixo: '%', valor: 25, passo: 0.5 },
+    { id: 'operador', rotulo: 'Percentagem do operador TVDE', sufixo: '%', valor: 0, passo: 0.5, ajuda: 'Deixa a 0 se trabalhas com empresa própria.' },
+  ]},
+  { grupo: 'Carro', itens: [
+    { id: 'km', rotulo: 'Quilómetros por semana', sufixo: 'km', valor: 1200, passo: 10 },
+    { id: 'consumo', rotulo: 'Consumo médio', sufixo: 'L ou kWh /100 km', valor: 5.5, passo: 0.1 },
+    { id: 'preco', rotulo: 'Preço do combustível ou energia', sufixo: '€ por L ou kWh', valor: 1.65, passo: 0.01 },
+  ]},
+  { grupo: 'Custos fixos por mês', itens: [
+    { id: 'seguro', rotulo: 'Seguro automóvel', sufixo: '€', valor: 90, passo: 1 },
+    { id: 'carro', rotulo: 'Prestação ou aluguer do carro', sufixo: '€', valor: 0, passo: 10 },
+    { id: 'manut', rotulo: 'Manutenção, pneus e limpeza', sufixo: '€', valor: 80, passo: 5 },
+    { id: 'outros', rotulo: 'Outros (telemóvel, contabilista, portagens…)', sufixo: '€', valor: 60, passo: 5 },
+  ]},
+];
+---
+<Base titulo="Calculadora de rendimento TVDE: quanto ganhas mesmo?" descricao="Calcula o rendimento líquido real de um motorista TVDE depois de comissões, combustível, seguro e custos do carro. Grátis e sem registo." jsonld={jsonld}>
+  <PagTopo pre="Calculadora" titulo="Calculadora de rendimento TVDE" lead="Mete os teus números e vê quanto sobra de facto por semana, por mês e por hora, antes de impostos." icone="car" cor="#dc2626" migalhas={[{ nome: 'Ferramentas', url: '/ferramentas/' }, { nome: 'Calculadora TVDE', url: '/ferramentas/calculadora-tvde/' }]} />
+
+  <section class="wrap bloco calc" style="padding-top:2rem">
+    <form class="calc__form" id="calc-tvde" onsubmit="return false">
+      {campos.map((g) => (
+        <fieldset>
+          <legend>{g.grupo}</legend>
+          {g.itens.map((c) => (
+            <label class="campo">
+              <span class="campo__rotulo">{c.rotulo}</span>
+              <span class="campo__in">
+                <input type="number" inputmode="decimal" min="0" step={c.passo} name={c.id} value={c.valor} />
+                <span class="campo__suf">{c.sufixo}</span>
+              </span>
+              {'ajuda' in c && c.ajuda && <span class="campo__ajuda">{c.ajuda}</span>}
+            </label>
+          ))}
+        </fieldset>
+      ))}
+    </form>
+
+    <aside class="calc__res" aria-live="polite">
+      <p class="calc__res-rot">Fica-te por mês</p>
+      <p class="calc__res-num" id="r-mes">—</p>
+      <dl class="calc__lista">
+        <div><dt>Por semana</dt><dd id="r-semana">—</dd></div>
+        <div><dt>Por hora</dt><dd id="r-hora">—</dd></div>
+        <div><dt>Custo por km</dt><dd id="r-km">—</dd></div>
+        <div><dt>Comissões por mês</dt><dd id="r-comissoes">—</dd></div>
+        <div><dt>Energia por mês</dt><dd id="r-energia">—</dd></div>
+        <div><dt>Custos fixos por mês</dt><dd id="r-fixos">—</dd></div>
+      </dl>
+      <p class="calc__nota">Valores antes de IRS e Segurança Social. Mês = 4,33 semanas.</p>
+    </aside>
+  </section>
+
+  <section class="wrap bloco"><div class="prosa">
+    <h2>Como interpretar o resultado</h2>
+    <p>
+      O valor por hora é o número que mais importa: compara-o com o que ganharias noutra atividade, já a pensar
+      nos impostos e na Segurança Social que ainda vais pagar. Se o custo por km estiver alto, o seguro e o
+      consumo do carro são normalmente os primeiros sítios onde dá para cortar.
+    </p>
+    <p>
+      Lê também o nosso <a href="/auto/seguro-automovel-tvde/">guia do seguro automóvel para TVDE</a>, onde
+      explicamos as coberturas que fazem sentido para quem conduz profissionalmente.
+    </p>
+    <Faq itens={faq} />
+    <AutorCaixa />
+  </div></section>
+
+  <script>
+    const f = document.getElementById('calc-tvde') as HTMLFormElement;
+    const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+    const SEMANAS_MES = 4.33;
+    const v = (n: string) => Math.max(0, parseFloat((f.elements.namedItem(n) as HTMLInputElement).value.replace(',', '.')) || 0);
+    const mostrar = (id: string, txt: string) => { document.getElementById(id)!.textContent = txt; };
+
+    function calcular() {
+      const bruto = v('bruto');
+      const comissoes = bruto * (v('comissao') / 100) + bruto * (1 - v('comissao') / 100) * (v('operador') / 100);
+      const energiaSem = (v('km') * v('consumo') / 100) * v('preco');
+      const fixosMes = v('seguro') + v('carro') + v('manut') + v('outros');
+      const liquidoSem = bruto - comissoes - energiaSem - fixosMes / SEMANAS_MES;
+      const liquidoMes = liquidoSem * SEMANAS_MES;
+      const horas = v('horas');
+      const km = v('km');
+      const custoKm = km > 0 ? (energiaSem + fixosMes / SEMANAS_MES) / km : 0;
+
+      mostrar('r-mes', eur.format(liquidoMes));
+      mostrar('r-semana', eur.format(liquidoSem));
+      mostrar('r-hora', horas > 0 ? eur.format(liquidoSem / horas) : '—');
+      mostrar('r-km', km > 0 ? eur.format(custoKm) : '—');
+      mostrar('r-comissoes', eur.format(comissoes * SEMANAS_MES));
+      mostrar('r-energia', eur.format(energiaSem * SEMANAS_MES));
+      mostrar('r-fixos', eur.format(fixosMes));
+      document.getElementById('r-mes')!.classList.toggle('negativo', liquidoMes < 0);
+    }
+    f.addEventListener('input', calcular);
+    calcular();
+  </script>
+</Base>

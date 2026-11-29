@@ -1,0 +1,44 @@
+---
+import Base from './Base.astro';
+import PagTopo from '../components/PagTopo.astro';
+import Faq from '../components/Faq.astro';
+import AutorCaixa from '../components/AutorCaixa.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  titulo: string;
+  tituloSeo: string;
+  descricao: string;
+  lead: string;
+  icone: string;
+  cor?: string;
+  slug: string;
+  faq: { p: string; r: string }[];
+}
+const p = Astro.props;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: p.titulo,
+    url: `${SITE.url}/ferramentas/${p.slug}/`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Qualquer (navegador)',
+    inLanguage: 'pt-PT',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+];
+---
+<Base titulo={p.tituloSeo} descricao={p.descricao} jsonld={jsonld}>
+  <PagTopo pre="Calculadora" titulo={p.titulo} lead={p.lead} icone={p.icone} cor={p.cor} migalhas={[{ nome: 'Ferramentas', url: '/ferramentas/' }, { nome: p.titulo, url: `/ferramentas/${p.slug}/` }]} />
+  <section class="wrap bloco" style="padding-top:2rem">
+    <slot />
+  </section>
+  <section class="wrap bloco">
+    <div class="prosa">
+      <slot name="texto" />
+      <Faq itens={p.faq} />
+      <AutorCaixa />
+    </div>
+  </section>
+</Base>

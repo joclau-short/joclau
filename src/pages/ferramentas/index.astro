@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import PagTopo from '../../components/PagTopo.astro';
+import Icon from '../../components/Icon.astro';
+import { FERRAMENTAS } from '../../data/ferramentas';
+---
+<Base titulo="Comparadores e calculadoras gratuitas" descricao="Comparador de contas bancárias e calculadoras gratuitas: simulador de crédito, custo por km, consumo de eletrodomésticos e rendimento TVDE.">
+  <PagTopo titulo="Comparadores e calculadoras" lead="Ferramentas gratuitas que funcionam no teu navegador. Não guardamos nenhum valor que introduzas." icone="calculator" migalhas={[{ nome: 'Ferramentas', url: '/ferramentas/' }]} />
+  <section class="wrap bloco">
+    <div class="grelha">
+      {FERRAMENTAS.map((f) => (
+        <div class="ferr">
+          <span class="ferr__icone"><Icon nome={f.icone} tamanho={22} /></span>
+          <div><p class="pre" style="margin:0 0 .2rem;font-size:.7rem">{f.tipo}</p><h3><a href={f.url}>{f.nome}</a></h3><p>{f.desc}</p></div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

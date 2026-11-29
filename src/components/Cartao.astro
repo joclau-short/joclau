@@ -1,0 +1,31 @@
+---
+import { segmentoPorSlug } from '../data/site';
+import { dataPT } from '../lib/util';
+import Icon from './Icon.astro';
+interface Props {
+  url: string;
+  titulo: string;
+  descricao: string;
+  segmento: string;
+  etiqueta?: string;
+  data?: Date;
+  imagem?: string;
+  imagemAlt?: string;
+}
+const { url, titulo, descricao, segmento, etiqueta, data, imagem, imagemAlt } = Astro.props;
+const seg = segmentoPorSlug(segmento);
+---
+<article class:list={['cartao', { 'cartao--img': imagem }]} style={`--cor:${seg?.cor ?? '#1d4ed8'}`}>
+  {imagem && <img class="cartao__img" src={imagem} alt={imagemAlt ?? ''} width="640" height="360" loading="lazy" decoding="async" />}
+  <div class="cartao__topo">
+    <span class="cartao__icone"><Icon nome={seg?.icone ?? 'newspaper'} tamanho={18} /></span>
+    <span class="cartao__meta">
+      <strong>{seg?.curto}</strong>
+      {etiqueta && <> · {etiqueta}</>}
+      {data && <> · <time datetime={data.toISOString()}>{dataPT(data)}</time></>}
+    </span>
+  </div>
+  <h3 class="cartao__titulo"><a href={url}>{titulo}</a></h3>
+  <p class="cartao__desc">{descricao}</p>
+  <span class="cartao__ler" aria-hidden="true">Ler <Icon nome="arrow-right" tamanho={15} /></span>
+</article>
