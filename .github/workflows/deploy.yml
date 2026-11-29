@@ -1,14 +1,24 @@
-# Publica o site no Hostinger sempre que há alterações no ramo main.
-# Segredos a criar no GitHub (Settings → Secrets and variables → Actions):
-#   FTP_SERVER   ex.: ftp.joclau.com (ou o IP indicado no hPanel → Ficheiros → Contas FTP)
-#   FTP_USERNAME o utilizador FTP do hPanel
-#   FTP_PASSWORD a palavra-passe FTP (inserida por ti, nunca no código)
+# Publica o site no Hostinger sempre que há alterações no ramo main
+# (incluindo artigos guardados no editor do painel).
+#
+# Segredos (Settings → Secrets and variables → Actions):
+#   FTP_SERVER    109.106.241.136
+#   FTP_USERNAME  conta FTP dedicada ao joclau.com (diretório: public_html)
+#   FTP_PASSWORD  palavra-passe dessa conta (introduzida só por ti)
+#
+# A conta FTP dedicada começa já dentro do public_html do joclau.com,
+# por isso o destino é a raiz dessa conta (./). Nunca usar a conta FTP
+# principal: tem acesso aos outros sites do alojamento.
 name: Publicar no Hostinger
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -21,6 +31,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Verificar segredos
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$S" ] || [ -z "$U" ] || [ -z "$P" ]; then
+            echo "::error::Faltam os segredos FTP_SERVER, FTP_USERNAME ou FTP_PASSWORD. O site foi construído mas não publicado."
+            exit 1
+          fi
       - name: Enviar dist/ por FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -28,5 +48,5 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./dist/
-          server-dir: ./public_html/
+          server-dir: ./
           dangerous-clean-slate: false

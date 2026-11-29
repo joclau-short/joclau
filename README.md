@@ -56,7 +56,7 @@ Títulos e descrições por página, URL canónico, Open Graph e Twitter, dados 
 
 **Manual:** `npm run build`, depois no hPanel → Gestor de Ficheiros → `public_html`, carrega o conteúdo de `dist/` (incluindo o `.htaccess`).
 
-**Automático (recomendado):** pôr este projeto num repositório GitHub e criar os segredos `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. O ficheiro `.github/workflows/deploy.yml` publica sozinho a cada alteração.
+**Automático:** repositório `joclau-short/joclau`. Cada alteração no ramo `main` (incluindo artigos guardados no editor em `/painel/editor/`) é construída e publicada pelo GitHub Actions via uma conta FTP dedicada ao joclau.com (ver `.github/workflows/deploy.yml`).
 
 ## Depois de publicar
 
