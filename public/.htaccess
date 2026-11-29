@@ -1,5 +1,12 @@
 # Joclau.com — configuração Apache/LiteSpeed (Hostinger)
 Options -Indexes
+
+# Bloquear ficheiros ocultos (ex.: estado da sincronização FTP), exceto .well-known
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
 DirectoryIndex index.html
 ErrorDocument 404 /404.html
 
